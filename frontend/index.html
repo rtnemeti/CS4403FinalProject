@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medical Portal Login</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 10px 20px;
+        }
+
+        #error {
+            color: red;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Patient Portal Login</h1>
+
+<form id="loginForm">
+
+    <label>Username</label>
+    <input id="username">
+
+    <label>Password</label>
+    <input type="password" id="password">
+
+    <button type="submit">
+        Login
+    </button>
+
+</form>
+
+<div id="error"></div>
+
+<script>
+
+document
+.getElementById("loginForm")
+.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const response = await fetch(
+        "/login",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username: document.getElementById("username").value,
+                password: document.getElementById("password").value
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+        document.getElementById("error")
+            .innerText = data.detail || "Login failed";
+
+        return;
+    }
+
+    localStorage.setItem(
+        "token",
+        data.token
+    );
+
+    window.location.href = "/profile.html";
+});
+
+</script>
+
+</body>
+</html>

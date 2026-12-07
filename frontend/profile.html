@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Profile</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .condition {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Patient Profile</h1>
+
+<div id="profile">
+    Loading...
+</div>
+
+<button onclick="logout()">Logout</button>
+
+<script>
+
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/";
+}
+
+async function loadProfile() {
+
+    const meResponse = await fetch(
+        "/profile/me",
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (!meResponse.ok) {
+        localStorage.removeItem("token");
+        window.location.href = "/";
+        return;
+    }
+
+    const me = await meResponse.json();
+
+    const profileResponse = await fetch(
+        `/profile/${me.id}`,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    const profile = await profileResponse.json();
+
+    document.getElementById("profile").innerHTML = `
+        <h2>${profile.full_name}</h2>
+        <p><strong>Username:</strong> ${profile.username}</p>
+        <p><strong>Email:</strong> ${profile.email}</p>
+
+        <h3>Medical Conditions</h3>
+
+        ${
+            profile.medical_conditions.length === 0
+                ? "<p>No conditions found.</p>"
+                : profile.medical_conditions.map(condition => `
+                    <div class="condition">
+                        <strong>${condition.condition}</strong><br>
+                        ${condition.description}<br>
+                        Notes: ${condition.notes}
+                    </div>
+                `).join("")
+        }
+    `;
+}
+
+function logout() {
+    localStorage.removeItem("token");
+    window.location.href = "/";
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

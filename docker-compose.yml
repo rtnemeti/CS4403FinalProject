@@ -1,0 +1,15 @@
+services:
+  medical-demo:
+    build: .
+    container_name: medical-demo
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - medical_data:/data
+
+    restart: unless-stopped
+
+volumes:
+  medical_data:
