@@ -7,6 +7,7 @@ class LoginRequest(BaseModel):
 
 
 class UpdateProfileRequest(BaseModel):
+    # model_config = ConfigDict(extra = "forbid") # Rejects any unknown fields with a 403 code
     full_name: str | None = None
     email: str | None = None
 

@@ -49,3 +49,5 @@ This vulnerability works because the API accepts edits to all three database fie
 
 Despite the frontend UI not displaying any option to change the is_admin field (for obvious reasons), it was never
 actually fixed in the API, allowing it to be changed by the user with a little bit of JS.
+
+Vulnerabilities can be found in schemas.py and main.py.
