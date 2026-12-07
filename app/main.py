@@ -130,7 +130,7 @@ def update_user(
     if request.email is not None:
         user.email = request.email
 
-    # Vulnerable code:
+    # Vulnerable code: enables anyone to change admin privileges
     if request.is_admin is not None:
         user.is_admin = request.is_admin
 
