@@ -8,6 +8,7 @@ services:
 
     volumes:
       - medical_data:/data
+      - ./frontend:/app/frontend:ro
 
     restart: unless-stopped
 

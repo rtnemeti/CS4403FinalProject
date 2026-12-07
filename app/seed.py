@@ -1,8 +1,9 @@
-from .database import SessionLocal
+from .database import Base, SessionLocal, engine
 from .models import User
 from .models import MedicalCondition
 from .models import UserMedicalCondition
 
+Base.metadata.create_all(bind=engine)
 db = SessionLocal()
 
 if db.query(User).count() == 0:

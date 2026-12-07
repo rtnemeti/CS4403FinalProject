@@ -1,92 +1,110 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Medical Portal Login</title>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Cedar Creek Family Medicine</title>
+        <link rel="stylesheet" href="/website.css">
+        <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@^6.21.0/dist/maplibre-gl.css" />
+    </head>
+    <body>
+        <div class="utility-bar">Cedar Creek, USA &nbsp; | &nbsp; Mon-Fri, 8:00 am-5:00 pm</div>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
-        }
+        <header class="site-header">
+            <a class="brand" href="/">
+                Cedar Creek Family Medicine
+                <small>Primary care for every stage of life</small>
+            </a>
+            <nav class="nav-links" aria-label="Main navigation">
+                <a href="#care">Our care</a>
+                <a href="#contact">Contact</a>
+                <a class="button" href="/login.html">Patient portal</a>
+            </nav>
+        </header>
 
-        input {
-            width: 100%;
-            padding: 8px;
-            margin-bottom: 15px;
-        }
+        <main>
+            <section class="hero">
+                <div>
+                    <span class="eyebrow">Independent primary care</span>
+                    <h1>Good health starts with a conversation.</h1>
+                    <p>
+                        Get thoughtful, personal care from a neighborhood team
+                        that takes the time to listen.
+                    </p>
+                    <a class="button" href="/login.html">Sign in to your patient portal</a>
+                </div>
+                <img
+                    src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85"
+                    alt="A clinician working in a bright medical office">
+            </section>
 
-        button {
-            padding: 10px 20px;
-        }
+            <section class="section" id="care">
+                <span class="eyebrow">Care close to home</span>
+                <h2>Here for your everyday health</h2>
+                <div class="service-list">
+                    <article>
+                        <h3>Preventive visits</h3>
+                        <p>Annual checkups, screenings, and guidance for staying well.</p>
+                    </article>
+                    <article>
+                        <h3>Ongoing care</h3>
+                        <p>Support for common health concerns and long-term conditions.</p>
+                    </article>
+                    <article>
+                        <h3>Family medicine</h3>
+                        <p>Practical, personal care for adults and families.</p>
+                    </article>
+                </div>
+            </section>
 
-        #error {
-            color: red;
-            margin-top: 15px;
-        }
-    </style>
-</head>
-<body>
+            <section class="section" id="contact">
+                <h2>Visit our office</h2>
+                <p>Monday-Friday, 8:00 am-5:00 pm<br>
+                Cedar Creek, USA<br>
+                (555) 014-7280</p>
 
-<h1>Patient Portal Login</h1>
+                <div id="map" style="height:400px;"></div>
 
-<form id="loginForm">
+                <script type="module">
+                    import * as maplibregl from 'https://unpkg.com/maplibre-gl@^6.21.0/dist/maplibre-gl.mjs';
+                    
+                    const ourLocation = [-98.018116, 38.274035];
 
-    <label>Username</label>
-    <input id="username">
+                    // Taken from my MQP :skull:
+                    const defaultStyleUrl = {
+                        version: 8,
+                            sources: {
+                                osm: {
+                                    type: "raster",
+                                    tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                                    tileSize: 256,
+                                    attribution:
+                                        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+                                    maxzoom: 19
+                                }
+                            },
+                            layers: [
+                                {
+                                    id: "osm",
+                                    type: "raster",
+                                    source: "osm"
+                                }
+                            ]
+                    }
 
-    <label>Password</label>
-    <input type="password" id="password">
+                    const map = new maplibregl.Map({
+                        container: 'map',
+                        style: defaultStyleUrl,
+                        center: ourLocation,
+                        zoom: 8
+                    })
 
-    <button type="submit">
-        Login
-    </button>
-
-</form>
-
-<div id="error"></div>
-
-<script>
-
-document
-.getElementById("loginForm")
-.addEventListener("submit", async function(e) {
-
-    e.preventDefault();
-
-    const response = await fetch(
-        "/login",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                username: document.getElementById("username").value,
-                password: document.getElementById("password").value
-            })
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-
-        document.getElementById("error")
-            .innerText = data.detail || "Login failed";
-
-        return;
-    }
-
-    localStorage.setItem(
-        "token",
-        data.token
-    );
-
-    window.location.href = "/profile.html";
-});
-
-</script>
-
-</body>
+                    new maplibregl.Marker({ color: "#245c4b"})
+                        .setLngLat(ourLocation)
+                        .setPopup(new maplibregl.Popup().setHTML("<h3>Cedar Creek Family Medicine</h3><p>We are here!</p>"))
+                        .addTo(map);
+                </script>
+            </section>
+        </main>
+    </body>
 </html>
