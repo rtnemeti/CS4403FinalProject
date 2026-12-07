@@ -66,21 +66,68 @@
                     </header>
 
                     <section class="profile-section">
+                        <h3>Update Account</h3>
+
+                        <label>Full Name</label>
+                        <input
+                            id="fullName"
+                            value="${profile.full_name}"
+                        >
+
+                        <label>Email</label>
+                        <input
+                            id="email"
+                            value="${profile.email}"
+                        >
+
+                        <br><br>
+
+                        <button
+                            class="button"
+                            onclick="saveProfile(${profile.id})"
+                        >
+                            Save Changes
+                        </button>
+                    </section>
+
+                    <section class="profile-section">
                         <h3>Medical Information</h3>
 
                         ${
                             profile.medical_conditions.length === 0
-                                ? "<p>No conditions found.</p>"
-                                : profile.medical_conditions.map(condition => `
-                                    <div class="condition">
-                                        <strong>${condition.condition}</strong><br>
-                                        ${condition.description}<br>
-                                        Notes: ${condition.notes}
-                                    </div>
-                                `).join("")
+                            ? "<p>No conditions found.</p>"
+                            : profile.medical_conditions.map(condition => `
+                                <div class="condition">
+                                    <strong>${condition.condition}</strong><br>
+                                    ${condition.description}<br>
+                                    Notes: ${condition.notes}
+                                </div>
+                            `).join("")
                         }
                     </section>
-                `;
+                    `;
+            }
+
+            async function saveProfile(userId) {
+
+            const response = await fetch(
+                `/users/${userId}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        full_name: document.getElementById("fullName").value,
+                        email: document.getElementById("email").value
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            alert(data.message);
             }
 
             function logout() {

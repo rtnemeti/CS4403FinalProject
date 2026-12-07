@@ -15,6 +15,7 @@ from .models import User
 from .models import UserMedicalCondition
 
 from .schemas import LoginRequest
+from .schemas import UpdateProfileRequest
 
 from .auth import create_token
 from .auth import decode_token
@@ -99,6 +100,46 @@ def my_profile(
         "is_admin": current_user.is_admin
     }
 
+@app.put("/users/{user_id}")
+def update_user(
+    user_id: int,
+    request: UpdateProfileRequest,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+
+    if current_user.id != user_id:
+        raise HTTPException(
+            status_code=403,
+            detail="You may only edit your own account"
+        )
+
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    if request.full_name is not None:
+        user.full_name = request.full_name
+
+    if request.email is not None:
+        user.email = request.email
+
+    # Vulnerable code:
+    if request.is_admin is not None:
+        user.is_admin = request.is_admin
+
+    db.commit()
+
+    return {
+        "message": "Profile updated"
+    }
+
 
 @app.get("/profile/{user_id}")
 def get_profile(
@@ -106,6 +147,15 @@ def get_profile(
     db: Session = Depends(get_db),
     current_user=Depends(get_current_user)
 ):
+
+    if (
+        not current_user.is_admin
+        and current_user.id != user_id
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Access denied"
+        )
 
     user = db.query(User).filter(
         User.id == user_id
@@ -140,7 +190,6 @@ def get_profile(
         "medical_conditions": condition_list
     }
 
-
 @app.get("/admin/users")
 def all_users(
     current_user=Depends(get_current_user),
@@ -156,6 +205,40 @@ def all_users(
     users = db.query(User).all()
 
     return users
+
+#separate endpoint to allow admins to promote users.
+'''
+@app.post("/admin/promote/{user_id}")
+def promote_user(
+    user_id: int,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    if not current_user.is_admin:
+        raise HTTPException(
+            status_code=403,
+            detail="Admins only"
+        )
+
+    user = db.query(User).filter(
+        User.id == user_id
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    user.is_admin = True
+
+    db.commit()
+
+    return {
+        "message": f"{user.username} promoted to admin"
+    }
+    '''
 
 app.mount(
     "/",
